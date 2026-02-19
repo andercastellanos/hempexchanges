@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #FFFDF8;
+    color: #1C1C1C;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-playfair);
+    font-weight: 300;
+    letter-spacing: 2px;
+    color: #1C1C1C;
+  }
+  h3 {
+    font-family: var(--font-inter);
+    font-weight: 500;
+    color: #1C1C1C;
+  }
+}
+
+/* Section title with thin gold underline */
+.section-title {
+  font-family: var(--font-playfair);
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: #1C1C1C;
+  text-align: center;
+  letter-spacing: 3px;
+  position: relative;
+  padding-bottom: 1.25rem;
+  margin-bottom: 3rem;
+}
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 1px;
+  background-color: #9E7E3A;
+}
+
+/* Left-aligned variant */
+.section-title-left {
+  text-align: left;
+}
+.section-title-left::after {
+  left: 0;
+  transform: none;
+}
+
+/* Gold separator line (standalone) */
+.gold-line {
+  display: block;
+  width: 60px;
+  height: 1px;
+  background-color: #9E7E3A;
+  margin: 1.5rem 0;
+}
+.gold-line-center {
+  margin: 1.5rem auto;
+}
+
+/* Primary button */
+.btn-primary {
+  display: inline-block;
+  padding: 0.9rem 2.5rem;
+  background-color: #9E7E3A;
+  color: #FFFDF8;
+  font-family: var(--font-inter);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.btn-primary:hover {
+  background-color: #7D6230;
+}
+
+/* Ghost button */
+.btn-ghost {
+  display: inline-block;
+  padding: 0.9rem 2.5rem;
+  background-color: transparent;
+  color: #9E7E3A;
+  font-family: var(--font-inter);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid #9E7E3A;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.btn-ghost:hover {
+  background-color: #9E7E3A;
+  color: #FFFDF8;
+}
+
+/* Ghost button on dark backgrounds */
+.btn-ghost-light {
+  color: #F5F0E8;
+  border-color: #F5F0E8;
+}
+.btn-ghost-light:hover {
+  background-color: #F5F0E8;
+  color: #1E1A14;
+}
+
+/* Product / store card */
+.market-card {
+  background: #FFFFFF;
+  border: 1px solid #E8E0D0;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.market-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(30, 26, 20, 0.1);
+}
+
+/* Eyebrow label */
+.eyebrow {
+  font-family: var(--font-inter);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9E7E3A;
+}
+
+/* ── Legacy utilities (used by existing components) ── */
+
+.btn-gold {
+  display: inline-block;
+  background: #9E7E3A;
+  color: #FFFDF8;
+  padding: 1rem 2.5rem;
+  border-radius: 3px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: background 200ms ease;
+}
+.btn-gold:hover {
+  background: #7D6230;
+}
+
+.btn-outline {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid #9E7E3A;
+  color: #9E7E3A;
+  padding: 1rem 2.5rem;
+  border-radius: 2px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 200ms ease;
+}
+.btn-outline:hover {
+  background: #9E7E3A;
+  color: #FFFDF8;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #E8E0D0;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(30, 26, 20, 0.1);
+}
+
+.gold-divider {
+  display: block;
+  width: 60px;
+  height: 1px;
+  background: #9E7E3A;
+  margin: 1.5rem auto;
+}
