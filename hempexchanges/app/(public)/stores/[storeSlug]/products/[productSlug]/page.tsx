@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
 import { Award, FlaskConical, Heart, ShieldCheck } from "lucide-react";
+import { useCart } from "@/hooks/useCart";
+import { useCartDrawer } from "@/hooks/useCartDrawer";
 
 interface ProductPageProps {
   params: { storeSlug: string; productSlug: string };
@@ -11,21 +14,24 @@ function formatProductNameFromSlug(slug: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-export async function generateMetadata({
-  params,
-}: ProductPageProps): Promise<Metadata> {
-  const productName = formatProductNameFromSlug(params.productSlug);
-
-  return {
-    title: `${productName} | HempExchanges`,
-    description: "Shop premium lab-tested hemp products at HempExchanges.",
-  };
-}
-
 export default function ProductPage({ params }: ProductPageProps) {
+  const addItem = useCart((state) => state.addItem);
+  const openCart = useCartDrawer((state) => state.open);
+
   const { storeSlug, productSlug } = params;
   const productName = formatProductNameFromSlug(productSlug);
   const productInitial = productSlug.charAt(0).toUpperCase();
+  const store = {
+    id: storeSlug,
+    name: "CannaVibe",
+  };
+  const product = {
+    id: `${storeSlug}-${productSlug}`,
+    slug: productSlug,
+    name: "Blue Dream Hemp Flower",
+    price: 44.99,
+    images: ["/placeholder.jpg"],
+  };
 
   return (
     <>
@@ -83,7 +89,7 @@ export default function ProductPage({ params }: ProductPageProps) {
             </Link>
 
             <h1 className="font-display font-light text-[#1C1C1C] text-4xl tracking-wide mt-3 leading-snug">
-              Blue Dream Hemp Flower
+              {product.name}
             </h1>
 
             <span className="gold-line mt-4 mb-6" />
@@ -103,7 +109,7 @@ export default function ProductPage({ params }: ProductPageProps) {
             <div className="mt-6">
               <div className="flex items-baseline">
                 <span className="font-display text-3xl text-[#9E7E3A] font-light">
-                  $44.99
+                  ${product.price.toFixed(2)}
                 </span>
                 <span className="line-through text-[#5C5448] text-sm ml-3 font-sans">
                   $54.99
@@ -164,6 +170,20 @@ export default function ProductPage({ params }: ProductPageProps) {
               <button
                 type="button"
                 className="btn-primary flex-1 text-center !py-4 !px-6 !text-sm !tracking-widest"
+                onClick={() => {
+                  addItem({
+                    productId: product.id,
+                    storeId: store.id,
+                    storeSlug,
+                    storeName: store.name,
+                    name: product.name,
+                    price: product.price,
+                    image: product.images?.[0] ?? "",
+                    quantity: 1,
+                    slug: product.slug,
+                  });
+                  openCart();
+                }}
               >
                 Add to Cart
               </button>

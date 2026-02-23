@@ -9,7 +9,7 @@ const MARKETPLACE_LINKS = [
 
 const SELLER_LINKS = [
   { href: "/sell", label: "Start Selling" },
-  { href: "/pricing", label: "Pricing Plans" },
+  { href: "/sell", label: "Pricing Plans" },
   { href: "/dashboard", label: "Seller Dashboard" },
   { href: "/help", label: "Help Center" },
 ];
@@ -22,7 +22,7 @@ const LEGAL_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="bg-[#1E1A14] text-[#F5F0E8]">
+    <footer className="bg-section-cream text-ink-warm border-t border-warm-border">
       {/* Top section */}
       <div className="max-w-[1400px] mx-auto px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
@@ -30,10 +30,10 @@ export default function Footer() {
           {/* Column 1 — Brand */}
           <div>
             <Link href="/" className="flex items-center" aria-label="HempExchanges Home">
-              <span className="font-display italic font-light text-[#F5F0E8] text-xl tracking-wide">
+              <span className="font-display italic font-light text-ink-warm text-xl tracking-wide">
                 Hemp
               </span>
-              <span className="mx-3 h-4 w-px bg-[#3C3830] inline-block" />
+              <span className="mx-3 h-4 w-px bg-warm-border inline-block" />
               <span className="font-sans font-light text-[#9E7E3A] text-xl tracking-widest uppercase">
                 Exchanges
               </span>
@@ -52,7 +52,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block font-sans font-light text-sm text-[#5C5448] hover:text-[#F5F0E8] transition-colors py-1"
+                    className="block font-sans font-light text-sm text-cannavibe-green hover:text-gold transition-colors py-1"
                   >
                     {link.label}
                   </Link>
@@ -69,7 +69,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block font-sans font-light text-sm text-[#5C5448] hover:text-[#F5F0E8] transition-colors py-1"
+                    className="block font-sans font-light text-sm text-cannavibe-green hover:text-gold transition-colors py-1"
                   >
                     {link.label}
                   </Link>
@@ -86,7 +86,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block font-sans font-light text-sm text-[#5C5448] hover:text-[#F5F0E8] transition-colors py-1"
+                    className="block font-sans font-light text-sm text-cannavibe-green hover:text-gold transition-colors py-1"
                   >
                     {link.label}
                   </Link>
@@ -101,7 +101,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-[#2C2822]">
+      <div className="border-t border-warm-border">
         <div className="max-w-[1400px] mx-auto px-8 py-6 flex justify-between items-center flex-wrap gap-4">
           <p className="text-xs text-[#5C5448]">
             © 2025 HempExchanges. All rights reserved.

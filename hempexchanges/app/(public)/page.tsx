@@ -11,15 +11,15 @@ export default function HomePage() {
       <section className="flex h-screen">
         {/* Left 60% */}
         <div
-          className="flex flex-col justify-center px-16 md:px-24"
-          style={{ flex: "0 0 60%", backgroundColor: "#1E1A14" }}
+          className="flex flex-col justify-center px-16 md:px-24 bg-section-light"
+          style={{
+            flex: "0 0 60%",
+            borderRight: "1px solid #E8E0D0",
+          }}
         >
           <p className="eyebrow">Premium Hemp Marketplace</p>
           <span className="gold-line mt-4 mb-8" />
-          <h1
-            className="font-display font-light text-5xl md:text-6xl tracking-wide leading-tight"
-            style={{ color: "#F5F0E8" }}
-          >
+          <h1 className="font-display font-light text-5xl md:text-6xl tracking-wide leading-tight text-ink-warm">
             Where Quality Hemp<br />Finds Its Home
           </h1>
           <p
@@ -31,7 +31,7 @@ export default function HomePage() {
           </p>
           <div className="flex gap-4 mt-10 flex-wrap">
             <a href="/browse" className="btn-primary">Browse Products</a>
-            <a href="/stores/cannavibes" className="btn-ghost btn-ghost-light">
+            <a href="/stores/cannavibes" className="btn-ghost">
               Visit CannaVibe
             </a>
           </div>
@@ -136,16 +136,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── SECTION 4: DARK CTA ─── */}
+      {/* ─── SECTION 4: RETAILER CTA ─── */}
       <section
-        className="py-24 text-center"
-        style={{ backgroundColor: "#1E1A14" }}
+        className="py-24 text-center bg-section-cream"
+        style={{
+          borderTop: "1px solid #E8E0D0",
+          borderBottom: "1px solid #E8E0D0",
+        }}
       >
         <p className="eyebrow text-[#9E7E3A]">Join The Marketplace</p>
         <h2
-          className="font-display font-light text-4xl tracking-wide mt-4"
+          className="font-display font-light text-4xl tracking-wide mt-4 text-ink-warm"
           style={{
-            color: "#F5F0E8",
             fontFamily: "var(--font-playfair), Georgia, serif",
           }}
         >
@@ -160,7 +162,7 @@ export default function HomePage() {
           buyers across Miami-Dade.
         </p>
         <div style={{ marginTop: "2rem" }}>
-          <a href="/register" className="btn-ghost btn-ghost-light">
+          <a href="/register" className="btn-ghost">
             Apply Now
           </a>
         </div>

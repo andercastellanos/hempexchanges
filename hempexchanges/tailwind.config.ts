@@ -19,6 +19,9 @@ const config: Config = {
         muted: "#5C5448",
         "warm-border": "#E8E0D0",
         "dark-warm": "#1E1A14",
+        "section-light": "#FFFFFF",
+        "section-cream": "#FAF7F0",
+        "ink-warm": "#1E1B16",
         "cannavibe-green": "#3C5A3E",
         "cannavibe-gold": "#C5A54E",
 
