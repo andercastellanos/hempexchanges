@@ -1,7 +1,8 @@
 "use client";
 
-import { ImagePlus, Upload } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ImageUploader from "@/components/dashboard/ImageUploader";
+import { createClient } from "@/lib/supabase/client";
 
 const LABEL_CLASSNAME =
   "text-xs uppercase tracking-widest text-stone-500 block mb-2";
@@ -45,24 +46,87 @@ function ToggleRow({ label, description, enabled, onToggle }: ToggleRowProps) {
 }
 
 export default function StoreSettingsPage() {
-  const [storeName, setStoreName] = useState("CannaVibe");
-  const [storeSlug, setStoreSlug] = useState("cannavibe");
-  const [description, setDescription] = useState(
-    "Curated hemp products with premium quality standards, lab-tested consistency, and elevated customer care.",
-  );
+  const [storeId, setStoreId] = useState<string | null>(null);
+  const [storeName, setStoreName] = useState("");
+  const [storeSlug, setStoreSlug] = useState("");
+  const [description, setDescription] = useState("");
 
-  const [address, setAddress] = useState("1240 SW 8th St");
-  const [city, setCity] = useState("Miami");
-  const [state, setState] = useState("FL");
-  const [zip, setZip] = useState("33135");
-  const [phone, setPhone] = useState("(305) 555-0192");
-  const [email, setEmail] = useState("hello@cannavibe.com");
-  const [website, setWebsite] = useState("https://cannavibe.com");
-  const [instagram, setInstagram] = useState("https://instagram.com/cannavibe");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [zip, setZip] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
+  const [instagram, setInstagram] = useState("");
+
+  const [logoUrl, setLogoUrl] = useState("");
+  const [bannerUrl, setBannerUrl] = useState("");
+
+  useEffect(() => {
+    async function load() {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data } = await supabase
+        .from("stores")
+        .select("id, name, slug, description, logo_url, banner_url, address, city, state, zip, phone, email, website, instagram, fulfillment_pickup, fulfillment_delivery, fulfillment_shipping")
+        .eq("owner_id", user.id)
+        .single();
+
+      if (!data) return;
+      const row = data as Record<string, unknown>;
+      setStoreId(row.id as string);
+      setStoreName((row.name as string) ?? "");
+      setStoreSlug((row.slug as string) ?? "");
+      setDescription((row.description as string) ?? "");
+      setAddress((row.address as string) ?? "");
+      setCity((row.city as string) ?? "");
+      setState((row.state as string) ?? "");
+      setZip((row.zip as string) ?? "");
+      setPhone((row.phone as string) ?? "");
+      setEmail((row.email as string) ?? "");
+      setWebsite((row.website as string) ?? "");
+      setInstagram((row.instagram as string) ?? "");
+      setLogoUrl((row.logo_url as string) ?? "");
+      setBannerUrl((row.banner_url as string) ?? "");
+      setPickupEnabled(Boolean(row.fulfillment_pickup));
+      setDeliveryEnabled(Boolean(row.fulfillment_delivery));
+      setShippingEnabled(Boolean(row.fulfillment_shipping));
+    }
+    void load();
+  }, []);
 
   const [pickupEnabled, setPickupEnabled] = useState(true);
   const [deliveryEnabled, setDeliveryEnabled] = useState(true);
   const [shippingEnabled, setShippingEnabled] = useState(true);
+
+  const handleSave = async () => {
+    if (!storeId) return;
+    const supabase = createClient();
+    await supabase
+      .from("stores")
+      .update({
+        name: storeName,
+        slug: storeSlug,
+        description: description || null,
+        logo_url: logoUrl || null,
+        banner_url: bannerUrl || null,
+        address: address || null,
+        city: city || null,
+        state: state || null,
+        zip: zip || null,
+        phone: phone || null,
+        email: email || null,
+        website: website || null,
+        instagram: instagram || null,
+        fulfillment_pickup: pickupEnabled,
+        fulfillment_delivery: deliveryEnabled,
+        fulfillment_shipping: shippingEnabled,
+      })
+      .eq("id", storeId);
+  };
 
   return (
     <div className="pb-24">
@@ -111,30 +175,28 @@ export default function StoreSettingsPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-5">
-              <div>
-                <label className={LABEL_CLASSNAME}>Logo</label>
-                <button
-                  type="button"
-                  className="w-full aspect-square border border-dashed border-[#9E7E3A] bg-[#F5F0E8] text-sm text-stone-700 hover:bg-[#9E7E3A]/5 transition-colors"
-                >
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <ImagePlus size={18} className="text-[#9E7E3A]" />
-                    <span>Upload Logo</span>
-                  </div>
-                </button>
+              <div className="w-40 h-40">
+                <ImageUploader
+                  folder="store-logos"
+                  multiple={false}
+                  maxFiles={1}
+                  aspectHint="Recommended: 400×400px square"
+                  value={logoUrl ? [logoUrl] : []}
+                  onChange={(urls) => setLogoUrl(urls[0] ?? "")}
+                  label="Store Logo"
+                />
               </div>
 
               <div>
-                <label className={LABEL_CLASSNAME}>Banner</label>
-                <button
-                  type="button"
-                  className="w-full aspect-[16/5] border border-dashed border-[#9E7E3A] bg-[#F5F0E8] text-sm text-stone-700 hover:bg-[#9E7E3A]/5 transition-colors"
-                >
-                  <div className="flex items-center justify-center gap-2">
-                    <Upload size={18} className="text-[#9E7E3A]" />
-                    <span>Upload Banner</span>
-                  </div>
-                </button>
+                <ImageUploader
+                  folder="store-banners"
+                  multiple={false}
+                  maxFiles={1}
+                  aspectHint="Recommended: 1400×280px wide banner"
+                  value={bannerUrl ? [bannerUrl] : []}
+                  onChange={(urls) => setBannerUrl(urls[0] ?? "")}
+                  label="Store Banner"
+                />
               </div>
             </div>
           </div>
@@ -278,6 +340,7 @@ export default function StoreSettingsPage() {
         <div className="flex justify-end">
           <button
             type="button"
+            onClick={() => void handleSave()}
             className="bg-[#9E7E3A] text-white py-4 px-8 text-xs tracking-widest uppercase hover:bg-[#8a6d31] transition-colors"
           >
             Save Changes

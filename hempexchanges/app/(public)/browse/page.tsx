@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Grid3X3, List, Search } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useCartDrawer } from "@/hooks/useCartDrawer";
+import { createClient } from "@/lib/supabase/client";
 
 type Category =
   | "Flower"
@@ -61,93 +62,29 @@ const THC_OPTIONS = [
   { id: "under_0_3" as const, label: "Under 0.3%" },
   { id: "0_3_and_below" as const, label: "0.3% and below" },
 ];
-const STORE_OPTIONS = ["CannaVibe", "Green Leaf Co", "Bloom Miami"];
 const FULFILLMENT_OPTIONS: FulfillmentOption[] = [
   "Pickup",
   "Delivery",
   "Shipping",
 ];
 
-const STORE_FULFILLMENT: Record<string, FulfillmentOption[]> = {
-  cannavibe: ["Pickup", "Delivery", "Shipping"],
-  "green-leaf-co": ["Pickup", "Delivery"],
-  "bloom-miami": ["Delivery", "Shipping"],
-};
-
-const mockProducts: Product[] = [
-  {
-    id: "1",
-    name: "Blue Dream Flower",
-    store: "CannaVibe",
-    storeSlug: "cannavibe",
-    slug: "blue-dream-flower",
-    category: "Flower",
-    price: 45.0,
-    thc: "0.2%",
-    strainType: "Hybrid",
-    image: "/mock-product.jpg",
-  },
-  {
-    id: "2",
-    name: "Mango Kush Gummies",
-    store: "CannaVibe",
-    storeSlug: "cannavibe",
-    slug: "mango-kush-gummies",
-    category: "Edibles",
-    price: 28.0,
-    thc: null,
-    strainType: null,
-    image: "/mock-product.jpg",
-  },
-  {
-    id: "3",
-    name: "Citrus Haze Vape",
-    store: "Green Leaf Co",
-    storeSlug: "green-leaf-co",
-    slug: "citrus-haze-vape",
-    category: "Vapes",
-    price: 62.0,
-    thc: "0.3%",
-    strainType: "Sativa",
-    image: "/mock-product.jpg",
-  },
-  {
-    id: "4",
-    name: "Lavender CBD Tincture",
-    store: "Bloom Miami",
-    storeSlug: "bloom-miami",
-    slug: "lavender-cbd-tincture",
-    category: "Tinctures",
-    price: 54.0,
-    thc: null,
-    strainType: null,
-    image: "/mock-product.jpg",
-  },
-  {
-    id: "5",
-    name: "OG Kush Flower",
-    store: "CannaVibe",
-    storeSlug: "cannavibe",
-    slug: "og-kush-flower",
-    category: "Flower",
-    price: 50.0,
-    thc: "0.2%",
-    strainType: "Indica",
-    image: "/mock-product.jpg",
-  },
-  {
-    id: "6",
-    name: "Watermelon Gummies",
-    store: "Green Leaf Co",
-    storeSlug: "green-leaf-co",
-    slug: "watermelon-gummies",
-    category: "Edibles",
-    price: 24.0,
-    thc: null,
-    strainType: null,
-    image: "/mock-product.jpg",
-  },
-];
+interface ProductRow {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  thc_percentage: number | null;
+  strain_type: string | null;
+  images: string[] | null;
+  categories: { name: string } | null;
+  stores: {
+    name: string;
+    slug: string;
+    fulfillment_pickup: boolean;
+    fulfillment_delivery: boolean;
+    fulfillment_shipping: boolean;
+  } | null;
+}
 
 const ITEMS_PER_PAGE = 2;
 
@@ -168,6 +105,13 @@ export default function BrowsePage() {
   const addItem = useCart((state) => state.addItem);
   const openCart = useCartDrawer((state) => state.open);
 
+  const [products, setProducts] = useState<Product[]>([]);
+  const [storeOptions, setStoreOptions] = useState<string[]>([]);
+  const [storeFulfillment, setStoreFulfillment] = useState<
+    Record<string, FulfillmentOption[]>
+  >({});
+  const [loading, setLoading] = useState(true);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<
     (typeof CATEGORY_PILLS)[number]
@@ -184,12 +128,63 @@ export default function BrowsePage() {
 
   const [currentPage, setCurrentPage] = useState(1);
 
+  useEffect(() => {
+    async function fetchProducts() {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("products")
+        .select(
+          "id, name, slug, price, thc_percentage, strain_type, images, categories(name), stores(name, slug, fulfillment_pickup, fulfillment_delivery, fulfillment_shipping)",
+        )
+        .eq("status", "active")
+        .eq("is_available", true);
+
+      if (error || !data) {
+        setLoading(false);
+        return;
+      }
+
+      const rows = data as unknown as ProductRow[];
+      const mapped: Product[] = rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        store: row.stores?.name ?? "",
+        storeSlug: row.stores?.slug ?? "",
+        slug: row.slug,
+        category: (row.categories?.name ?? "Other") as Category,
+        price: row.price,
+        thc: row.thc_percentage != null ? `${row.thc_percentage}%` : null,
+        strainType: (row.strain_type as StrainType) ?? null,
+        image: row.images?.[0] ?? "/mock-product.jpg",
+      }));
+
+      const fulfillmentMap: Record<string, FulfillmentOption[]> = {};
+      const storeNames = new Set<string>();
+      for (const row of rows) {
+        if (!row.stores) continue;
+        const s = row.stores;
+        storeNames.add(s.name);
+        const opts: FulfillmentOption[] = [];
+        if (s.fulfillment_pickup) opts.push("Pickup");
+        if (s.fulfillment_delivery) opts.push("Delivery");
+        if (s.fulfillment_shipping) opts.push("Shipping");
+        fulfillmentMap[s.slug] = opts;
+      }
+
+      setProducts(mapped);
+      setStoreOptions(Array.from(storeNames));
+      setStoreFulfillment(fulfillmentMap);
+      setLoading(false);
+    }
+    void fetchProducts();
+  }, []);
+
   const filteredProducts = useMemo(() => {
     const min = minPrice === "" ? null : Number(minPrice);
     const max = maxPrice === "" ? null : Number(maxPrice);
     const search = searchQuery.trim().toLowerCase();
 
-    const baseFiltered = mockProducts.filter((product) => {
+    const baseFiltered = products.filter((product) => {
       if (search) {
         const searchableText = [
           product.name,
@@ -246,7 +241,7 @@ export default function BrowsePage() {
       }
 
       if (selectedFulfillment.length > 0) {
-        const storeOptions = STORE_FULFILLMENT[product.storeSlug] ?? [];
+        const storeOptions = storeFulfillment[product.storeSlug] ?? [];
         const fulfillmentMatch = selectedFulfillment.some((option) =>
           storeOptions.includes(option as FulfillmentOption),
         );
@@ -265,8 +260,6 @@ export default function BrowsePage() {
       sorted.sort((a, b) => a.price - b.price);
     } else if (sortBy === "Price: High to Low") {
       sorted.sort((a, b) => b.price - a.price);
-    } else if (sortBy === "Newest") {
-      sorted.sort((a, b) => Number(b.id) - Number(a.id));
     }
 
     return sorted;
@@ -296,6 +289,8 @@ export default function BrowsePage() {
     selectedStores,
     selectedFulfillment,
     sortBy,
+    products,
+    storeFulfillment,
   ]);
 
   useEffect(() => {
@@ -516,7 +511,7 @@ export default function BrowsePage() {
                 Store
               </p>
               <div className="space-y-2">
-                {STORE_OPTIONS.map((option) => (
+                {storeOptions.map((option) => (
                   <label key={option} className="flex items-center gap-2 text-sm text-stone-600">
                     <input
                       type="checkbox"
@@ -567,8 +562,13 @@ export default function BrowsePage() {
           </aside>
 
           <div className="flex-1">
+            {loading ? (
+              <div className="border border-stone-200 bg-[#F5F0E8] p-8 text-center text-stone-500 text-sm animate-pulse">
+                Loading products…
+              </div>
+            ) : null}
             <p className="text-sm text-stone-500 mb-6">
-              Showing {filteredProducts.length} products
+              {loading ? "" : `Showing ${filteredProducts.length} products`}
             </p>
 
             {paginatedProducts.length === 0 ? (

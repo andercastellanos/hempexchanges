@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FileUp, ImagePlus } from "lucide-react";
+import ImageUploader from "./ImageUploader";
 
 export type ProductFormValues = {
   id?: string;
@@ -17,6 +17,8 @@ export type ProductFormValues = {
   weight: number | "";
   status: "active" | "draft";
   image?: string;
+  images: string[];
+  coa_url: string;
 };
 
 type ProductFormProps = {
@@ -46,6 +48,8 @@ const defaultValues: ProductFormValues = {
   weight: "",
   status: "draft",
   image: "/mock-product.jpg",
+  images: [],
+  coa_url: "",
 };
 
 const toNumberOrEmpty = (value: string): number | "" => {
@@ -72,6 +76,8 @@ export default function ProductForm({ product, onSubmit }: ProductFormProps) {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    console.log("Product form data:", formData);
+    // Phase 3: save to Supabase products table here
     onSubmit?.(formData);
   };
 
@@ -275,31 +281,27 @@ export default function ProductForm({ product, onSubmit }: ProductFormProps) {
       </div>
 
       <div className="space-y-5">
-        <div>
-          <label className={LABEL_CLASSNAME}>Images</label>
-          <button
-            type="button"
-            className="w-full border border-dashed border-[#9E7E3A] bg-[#F5F0E8] p-6 text-left hover:bg-[#9E7E3A]/5 transition-colors"
-          >
-            <div className="flex items-center gap-3 text-stone-700">
-              <ImagePlus size={18} className="text-[#9E7E3A]" />
-              <span className="text-sm">Upload Images</span>
-            </div>
-          </button>
-        </div>
+        <ImageUploader
+          folder="products"
+          multiple={true}
+          maxFiles={6}
+          aspectHint="Recommended: 800×800px, square crops best"
+          value={formData.images}
+          onChange={(urls) => setFormData((prev) => ({ ...prev, images: urls }))}
+          label="Product Images"
+        />
 
-        <div>
-          <label className={LABEL_CLASSNAME}>COA Upload</label>
-          <button
-            type="button"
-            className="w-full border border-dashed border-[#9E7E3A] bg-[#F5F0E8] p-6 text-left hover:bg-[#9E7E3A]/5 transition-colors"
-          >
-            <div className="flex items-center gap-3 text-stone-700">
-              <FileUp size={18} className="text-[#9E7E3A]" />
-              <span className="text-sm">Upload Lab Report (PDF)</span>
-            </div>
-          </button>
-        </div>
+        <ImageUploader
+          folder="coa-documents"
+          multiple={false}
+          accept="application/pdf"
+          aspectHint="PDF only. Visible to customers."
+          value={formData.coa_url ? [formData.coa_url] : []}
+          onChange={(urls) =>
+            setFormData((prev) => ({ ...prev, coa_url: urls[0] ?? "" }))
+          }
+          label="Lab Report (COA)"
+        />
       </div>
 
       <button
